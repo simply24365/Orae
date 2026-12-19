@@ -49,7 +49,7 @@ namespace Orae
                 "배터리에서 3분 동안 사용하지 않으면 화면만 꺼집니다. 덮개를 열어 두면 유휴 절전이 중지됩니다. 닫으면 작업과 연결이 멈출 수 있습니다. 절전 30분 뒤 최대 절전을 요청하며, 실제 시점은 Windows와 기기 상태에 따라 달라집니다.\n\n" +
                 "최근 최대 10분 동안 사용한 배터리 에너지로 평균 전력을 계산합니다. 10%가 남을 때까지 같은 전력을 쓴다고 가정합니다. 작업 내용이 달라지면 예상 시간도 바뀝니다.\n\n" +
                 "외장 드라이브는 연결 상태만 표시합니다. 필요 없다면 파일 작업을 마치고 안전하게 제거한 뒤 케이블을 뽑아 주세요.\n\n" +
-                "오래 쓰기를 끄거나 앱을 종료하면 오래 쓰기가 바꾼 설정을 복원합니다. 비정상 종료 시에는 앱을 다시 열면 복원을 시도합니다. 복원 기록은 이 PC의 %LOCALAPPDATA%\\Orae 폴더에 잠시 저장됩니다.";
+                "× 또는 Alt+F4로 창을 닫아도 트레이에서 계속 실행합니다. 트레이의 Orae 아이콘을 우클릭하고 종료를 선택하면 오래 쓰기 설정을 복원하고 앱을 종료합니다. 비정상 종료 시에는 앱을 다시 열면 복원을 시도합니다. 복원 기록은 이 PC의 %LOCALAPPDATA%\\Orae 폴더에 잠시 저장됩니다.";
         }
         public void ShowDetails(bool open)
         {
@@ -139,7 +139,7 @@ namespace Orae
             Text("Drive").Foreground=drive==true?Amber:Muted;
             Find<System.Windows.Shapes.Path>("DiskIcon").Stroke=drive==true?Amber:Muted;
             bool warn=!String.IsNullOrEmpty(issue);
-            Text("Footer").Text=warn?(mode.Blocked?"복원할 항목이 남아 있어요.":"일부 설정을 확인해 주세요."):"최소화하면 트레이에서 계속 실행돼요.";
+            Text("Footer").Text=warn?(mode.Blocked?"복원할 항목이 남아 있어요.":"일부 설정을 확인해 주세요."):"창을 닫아도 트레이에서 계속 실행돼요.";
             Text("Footer").Foreground=warn?Amber:Muted;
             Text("DetailStatus").Foreground=warn?Amber:Mint;
             Text("DetailStatus").Text=warn?issue:(active?"현재 배터리 모드를 적용하고 있어요.":on?"어댑터를 분리하면 설정을 적용합니다.":"현재 오래 쓰기 모드는 꺼져 있습니다.");

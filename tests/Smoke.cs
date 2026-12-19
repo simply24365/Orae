@@ -42,8 +42,10 @@ static class Smoke
             }
             else if (phase==2 && w.IsVisible) {
                 Console.WriteLine("Restore from tray and close: "+((TextBlock)w.FindName("Drive")).Text);
+                Click("HideToTray");
+                if (w.IsVisible || Application.Current.Dispatcher.HasShutdownStarted) throw new Exception("Close did not hide");
                 phase=3;
-                Click("Quit");
+                Application.Current.Shutdown(0);
             }
         }
         catch(Exception ex) { error=ex.ToString(); Application.Current.Shutdown(1); }

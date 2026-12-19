@@ -33,6 +33,8 @@ namespace Orae
                 var w=app.MainWindow=shell.View.Window;
                 w.Opacity=0; w.ShowActivated=false; w.ShowInTaskbar=false;
                 var tray=Field<Forms.NotifyIcon>(shell,"tray");
+                var quit=tray.ContextMenuStrip.Items[tray.ContextMenuStrip.Items.Count-1];
+                Check(quit.Text=="종료","Tray exit menu missing");
                 var poll=Field<DispatcherTimer>(shell,"timer");
                 var mode=Field<Mode>(shell,"mode");
                 var check=new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(90) };
@@ -47,7 +49,7 @@ namespace Orae
                             if (dc) {
                                 Check(pc.Brightness==50,"Battery settings not applied");
                                 stage=3;
-                                w.Close(); // exit without opening the window
+                                quit.PerformClick(); // exit without opening the window
                                 return;
                             }
                             Check(pc.Writes==0 && pc.Brightness==87,"AC must leave settings alone");
@@ -59,12 +61,20 @@ namespace Orae
                             shell.Show();
                             Check(w.IsVisible && !tray.Visible && shell.View.Switch.IsChecked==true,"Open active tray window");
                             Check(((TextBlock)w.FindName("SwitchLabel")).Text=="켜짐","Wrong dashboard status");
-                            pc.State.OnBattery=false;
+                            shell.View.Button("HideToTray").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Check(!w.IsVisible && tray.Visible && mode.Active && store.Exists && pc.Brightness==50,
+                                "Closing the dashboard must preserve the active mode");
+                            shell.Show();
+                            w.Close(); // Alt+F4 / taskbar close
                             stage=2;
-                        } else if (stage==2 && !mode.Active) {
+                        } else if (stage==2 && !w.IsVisible) {
+                            Check(tray.Visible && mode.Active && store.Exists && poll.IsEnabled,"System close lost tray state");
+                            pc.State.OnBattery=false;
+                            stage=4;
+                        } else if (stage==4 && !mode.Active) {
                             Check(mode.Armed && !store.Exists,"AC reconnect must restore and wait");
                             stage=3;
-                            w.Close();
+                            quit.PerformClick();
                         }
                     } catch (Exception e) {
                         Console.WriteLine(e);

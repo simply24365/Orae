@@ -13,8 +13,8 @@ using Forms = System.Windows.Forms;
 [assembly:System.Reflection.AssemblyProduct("Orae")]
 [assembly:System.Reflection.AssemblyTitle("Orae · 오래 쓰기")]
 [assembly:System.Reflection.AssemblyDescription("Portable battery mode for Windows 11")]
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.1.0")]
 
 namespace Orae
 {
@@ -78,7 +78,7 @@ namespace Orae
         readonly System.Drawing.Icon icon;
         readonly Forms.ToolStripMenuItem menuToggle;
         bool? drive;
-        bool scanning, rescan, exiting, working, awake;
+        bool scanning, rescan, exiting, exitRequested, working, awake;
         bool lidOpen=true;
         string error="";
         public Shell() : this(new WindowsDevice(),new Recovery(Path.Combine(
@@ -105,11 +105,15 @@ namespace Orae
             menuToggle.Click+=delegate { Toggle(!mode.Armed); };
             menu.Items.Add(menuToggle);
             menu.Items.Add(new Forms.ToolStripSeparator());
-            menu.Items.Add("오래 쓰기 복원 후 종료",null,delegate { w.Close(); });
+            menu.Items.Add("종료",null,delegate {
+                exitRequested=true;
+                try { w.Close(); }
+                finally { exitRequested=false; }
+            }).ToolTipText="오래 쓰기 설정을 복원하고 Orae를 종료합니다.";
             tray.ContextMenuStrip=menu;
             View.Find<System.Windows.Controls.Border>("Drag").MouseLeftButtonDown+=delegate { w.DragMove(); };
             View.Button("Min").Click+=delegate { Hide(); };
-            View.Button("Quit").Click+=delegate { w.Close(); };
+            View.Button("HideToTray").Click+=delegate { Hide(); };
             View.Switch.Click+=delegate { Toggle(View.Switch.IsChecked==true); };
             View.Button("Connect").Click+=delegate { RequestCharge(ChargeRequest.Read,true); };
             View.Limit.Click+=delegate {
@@ -256,6 +260,7 @@ namespace Orae
         }
         void Hide()
         {
+            if (exiting) return;
             tray.Visible=true;
             View.Window.Hide();
         }
@@ -295,6 +300,12 @@ namespace Orae
         void Closing(object sender,CancelEventArgs e)
         {
             if (exiting) return;
+            if (!exitRequested) {
+                // Alt+F4 and the taskbar close command. Hide after WPF cancels closing.
+                e.Cancel=true;
+                View.Window.Dispatcher.BeginInvoke(new Action(Hide));
+                return;
+            }
             if (working || writingCharge) { e.Cancel=true; return; }
             KeepAwake(false);
             mode.Recover();

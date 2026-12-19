@@ -81,7 +81,7 @@
           <Button x:Name="Min" Width="36" Height="32" ToolTip="트레이로 최소화" AutomationProperties.Name="트레이로 최소화">
             <Path Stroke="#C9D6D1" StrokeThickness="1.35" Data="M0 6H11"/>
           </Button>
-          <Button x:Name="Quit" Width="36" Height="32" ToolTip="오래 쓰기 설정 복원 후 종료" AutomationProperties.Name="종료">
+          <Button x:Name="HideToTray" Width="36" Height="32" ToolTip="트레이로 숨기기 · 종료하려면 트레이 아이콘을 우클릭하세요" AutomationProperties.Name="창을 닫고 트레이에서 계속 실행">
             <Path Stroke="#C9D6D1" StrokeThickness="1.35" Data="M0 0L11 11 M11 0L0 11"/>
           </Button>
         </StackPanel>
