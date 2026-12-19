@@ -1,0 +1,228 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Orae · 오래 쓰기" Width="460" Height="682" ResizeMode="CanMinimize"
+        WindowStyle="None" WindowStartupLocation="CenterScreen" Background="#111718"
+        FontFamily="Segoe UI, Malgun Gothic" Foreground="#F3F7F4" FontSize="14"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Muted" Color="#A1B1AF"/>
+    <SolidColorBrush x:Key="Accent" Color="#B4F6BB"/>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#B8CAC6"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="9,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#293537"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#3D4A49"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Icon" TargetType="Path">
+      <Setter Property="Stroke" Value="#9AB3AF"/>
+      <Setter Property="StrokeThickness" Value="1.55"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Width" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Foreground" Value="#BBCECA"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="11,0,0,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Number" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="26"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+  </Window.Resources>
+  <Border BorderBrush="#2A3738" Background="#111718" BorderThickness="1">
+    <Grid x:Name="Frame">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="58"/><RowDefinition Height="164"/><RowDefinition Height="123"/>
+        <RowDefinition Height="*"/><RowDefinition Height="72"/><RowDefinition Height="52"/>
+      </Grid.RowDefinitions>
+      <Grid>
+        <Border x:Name="Drag" Background="Transparent" Margin="0,0,102,0"/>
+        <StackPanel IsHitTestVisible="False" Orientation="Horizontal" VerticalAlignment="Center" Margin="21,0,0,0">
+          <Canvas Width="26" Height="26">
+            <Path Stroke="#B4F6BB" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M22 12 A9.6 9.6 0 1 1 13.8 3"/>
+            <Path Fill="#B4F6BB" Data="M11.8 13.6 Q12.6 4.3 24.4 1.6 Q24.2 12.0 11.8 13.6Z"/>
+          </Canvas>
+          <TextBlock Text="Orae" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" Margin="8,-2,0,0" FontWeight="SemiBold"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+          <Canvas Width="26" Height="16" Margin="0,0,6,0">
+            <Rectangle Canvas.Top="2" Width="21" Height="12" RadiusX="3" RadiusY="3" Stroke="#AFC3BD" StrokeThickness="1.25"/>
+            <Rectangle Canvas.Top="4.5" Canvas.Left="2.5" Width="12" Height="7" RadiusX="1" RadiusY="1" Name="BatteryFill" Fill="#B4F6BB"/>
+            <Path Stroke="#AFC3BD" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M23 7 L23 9"/>
+          </Canvas>
+          <TextBlock x:Name="Percent" FontSize="14" FontWeight="SemiBold" Margin="0,0,17,1" VerticalAlignment="Center"/>
+          <Button x:Name="Min" Width="36" Height="32" ToolTip="트레이로 최소화" AutomationProperties.Name="트레이로 최소화">
+            <Path Stroke="#C9D6D1" StrokeThickness="1.35" Data="M0 6H11"/>
+          </Button>
+          <Button x:Name="Quit" Width="36" Height="32" ToolTip="오래 쓰기 설정 복원 후 종료" AutomationProperties.Name="종료">
+            <Path Stroke="#C9D6D1" StrokeThickness="1.35" Data="M0 0L11 11 M11 0L0 11"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="19,0">
+        <Viewbox Stretch="Fill">
+          <Canvas Width="420" Height="164">
+            <Canvas.Clip><RectangleGeometry Rect="0,0,420,164" RadiusX="18" RadiusY="18"/></Canvas.Clip>
+            <Rectangle Width="420" Height="164">
+              <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0.3" EndPoint="1,0.9">
+                  <GradientStop Color="#1F3233"/><GradientStop Offset="0.62" Color="#244644"/><GradientStop Offset="1" Color="#457C6B"/>
+                </LinearGradientBrush>
+              </Rectangle.Fill>
+            </Rectangle>
+            <Ellipse x:Name="Glow" Width="265" Height="245" Canvas.Left="204" Canvas.Top="-65">
+              <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#80EDFFAA"/><GradientStop Offset="1" Color="#00DBFCAA"/></RadialGradientBrush></Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="69" Height="69" Canvas.Left="301" Canvas.Top="31" Fill="#E0F6C2"/>
+            <Path Stroke="#BCE6C3" Opacity="0.23" StrokeThickness="1" Data="M267 45Q296 6 334 6Q393 6 411 61 M249 42Q276 0 328 -8"/>
+            <Path Stroke="#CEF3D3" Opacity="0.75" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M252 73H319 M289 68H345 M353 48H395 M382 54H408"/>
+            <Path Fill="#60927A" Data="M142 164 Q172 102 245 99 C288 99 302 69 334 77 C360 82 381 68 421 54 L421 165Z"/>
+            <Path Fill="#417665" Data="M186 165 C223 137 245 99 290 101 Q321 104 346 90 C369 77 396 103 421 83 V165Z"/>
+            <Path Fill="#2A5A51" Data="M0 126 C94 98 135 94 202 107 C254 115 305 147 420 102 V165H0Z"/>
+            <Path Fill="#1D4541" Data="M98 165 C172 141 226 160 291 128 C361 94 370 114 421 75 V166Z"/>
+            <Path Stroke="#8DD5AD" StrokeThickness="1" Opacity=".34" Data="M213 165Q255 156 298 134C336 115 393 116 420 92 M239 165Q298 139 339 130T420 103 M272 165Q300 143 347 137T420 115"/>
+            <Path Fill="#133535" Data="M210 165 C271 129 313 177 421 118 V165Z"/>
+            <Path Fill="#133535" Data="M387 93L381 109H384L377 122H381L374 135H400L393 122H397L390 109H393Z M406 77L398 97H402L393 114H398L388 133H421L412 114H418L410 97H414Z M367 113L362 125H365L359 135H363L357 145H377L372 135H375L369 125H372Z"/>
+            <Rectangle Width="302" Height="164">
+              <Rectangle.Fill><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                <GradientStop Color="#203534"/><GradientStop Color="#F5203534" Offset=".35"/><GradientStop Color="#00203534" Offset="1"/>
+              </LinearGradientBrush></Rectangle.Fill>
+            </Rectangle>
+          </Canvas>
+        </Viewbox>
+        <StackPanel Margin="23,18,0,0" HorizontalAlignment="Left">
+          <TextBlock FontSize="25" FontWeight="Bold" Text="오래 쓰기"/>
+          <TextBlock x:Name="ModeLine" Margin="0,5,0,0" Foreground="#C9DDD5" FontSize="13"/>
+          <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+            <ToggleButton x:Name="Switch" Width="75" Height="40" Cursor="Hand" AutomationProperties.Name="배터리 오래 쓰기" ToolTip="배터리 모드 켜기 또는 끄기">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Grid x:Name="Body">
+                    <Border x:Name="Rail" Background="#607371" CornerRadius="21" BorderBrush="#8A9D99" BorderThickness="1"/>
+                    <Ellipse x:Name="Thumb" Fill="#F5FAF7" Width="30" Height="30" Margin="5" HorizontalAlignment="Left"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="True">
+                      <Setter TargetName="Rail" Property="Background" Value="#B4F6BB"/>
+                      <Setter TargetName="Rail" Property="BorderBrush" Value="#C6FFCB"/>
+                      <Setter TargetName="Thumb" Property="Fill" Value="#153D32"/>
+                      <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                    </Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="BorderBrush" Value="White"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value=".5"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <TextBlock x:Name="SwitchLabel" FontWeight="SemiBold" FontSize="16" Margin="13,0,0,1" VerticalAlignment="Center"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="2" Margin="28,20,28,14">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="10%까지 남은 시간" FontSize="13" Foreground="{StaticResource Muted}"/>
+          <TextBlock Name="Runtime" Style="{StaticResource Number}"/>
+        </StackPanel>
+        <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#31403E" VerticalAlignment="Top" Height="53"/>
+        <StackPanel Grid.Column="1" Margin="27,0,0,0">
+          <TextBlock Name="MeterLabel" Text="평균 소비 전력" FontSize="13" Foreground="{StaticResource Muted}"/>
+          <TextBlock Name="Power" Style="{StaticResource Number}"/>
+        </StackPanel>
+        <TextBlock Name="Hint" Grid.ColumnSpan="2" FontSize="12.5" Foreground="#AABCB8" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"/>
+      </Grid>
+      <Border Grid.Row="3" BorderThickness="0,1,0,1" BorderBrush="#2C3838" Margin="23,0" Padding="2,6">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="25"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+          </Grid.RowDefinitions>
+          <Path Style="{StaticResource Icon}" Data="M11 6.5A4.5 4.5 0 1 1 10.99 6.5 M11 1V3.3M11 18.7V21M1 11H3.3M18.7 11H21M4 4L5.6 5.6M16.4 16.4L18 18M4 18L5.6 16.4M16.4 5.6L18 4"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="화면 밝기"/>
+          <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="시작할 때 최대 50%"/>
+          <Path Grid.Row="1" Style="{StaticResource Icon}" Data="M18.8 13.2A8 8 0 1 1 9 3.2A7.3 7.3 0 0 0 18.8 13.2Z M16 2V7M13.5 4.5H18.5"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Label}" Text="다크 모드"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}" Text="배터리 30% 이하"/>
+          <Path Grid.Row="2" Style="{StaticResource Icon}" Data="M4.5 4.5H17.5V17.5H4.5Z M8.5 8.5H13.5V13.5H8.5Z M8 1.5V4.5M14 1.5V4.5M8 17.5V20.5M14 17.5V20.5 M1.5 8H4.5M1.5 14H4.5M17.5 8H20.5M17.5 14H20.5"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Label}" Text="CPU와 영상"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}" Text="효율 우선 · 부스트 허용"/>
+          <Path Grid.Row="3" Style="{StaticResource Icon}" Data="M3.5 4H18.5V15H3.5Z M3.5 15L1 18H21L18.5 15M9 15V16H13V15"/>
+          <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Label}" Text="덮개"/>
+          <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Value}" Text="열면 절전 방지 · 닫으면 30분 후 최대 절전"/>
+          <Path Grid.Row="4" Name="DiskIcon" Style="{StaticResource Icon}" Data="M2 13L5 4H17L20 13V18H2Z M2 13H20 M5.5 15.5H6M9 15.5H9.5"/>
+          <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Label}" Text="외장 드라이브"/>
+          <TextBlock Grid.Row="4" Grid.Column="1" Name="Drive" Style="{StaticResource Value}"/>
+        </Grid>
+      </Border>
+      <Border Grid.Row="4" BorderThickness="0,0,0,1" BorderBrush="#2C3838" Margin="23,0" Padding="2,0">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="25"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Path Style="{StaticResource Icon}" Name="ChargeIcon" Data="M7 2V7 M15 2V7 M4 7H18M5 7V11A6 6 0 0 0 17 11V7 M11 17V21"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="11,0,6,0">
+            <TextBlock FontWeight="SemiBold" Text="80% 충전 제한"/>
+            <TextBlock Name="ChargeHint" Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <Button Grid.Column="2" Name="Connect" Padding="13,8" Foreground="{StaticResource Accent}" FontSize="13" FontWeight="SemiBold"
+                  Background="#233B36" VerticalAlignment="Center" AutomationProperties.Name="충전 한도 확인">
+            <StackPanel Orientation="Horizontal">
+              <Path Name="Shield" Data="M7 1L13 3V7Q13 11 7 14Q1 11 1 7V3Z M7 1V14 M1 7H13" Width="15" Height="16"
+                    VerticalAlignment="Center" Stroke="{StaticResource Accent}" StrokeThickness="1.15" StrokeLineJoin="Round" Margin="0,0,7,0"/>
+              <TextBlock Name="ConnectLabel" Text="연결" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Name="LimitPanel" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+            <TextBlock Name="LimitLabel" FontSize="13" FontWeight="SemiBold" Margin="0,0,11,0" VerticalAlignment="Center"/>
+            <Viewbox Width="53" Height="29">
+              <ToggleButton Name="Limit" Width="75" Height="40" Cursor="Hand" AutomationProperties.Name="80% 충전 제한"/>
+            </Viewbox>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="5" Margin="23,0,14,0">
+        <TextBlock x:Name="Footer" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="12"/>
+        <Button Name="Info" HorizontalAlignment="Right" Content="자세히  ›" FontSize="13" Foreground="{StaticResource Accent}"/>
+      </Grid>
+
+      <Border x:Name="Sheet" Grid.Row="1" Grid.RowSpan="5" Visibility="Collapsed" Background="#111718" Padding="24,8,24,20">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" FontSize="22" FontWeight="Bold" Text="동작과 복원" Margin="0,0,0,16"/>
+          <Button x:Name="Back" DockPanel.Dock="Bottom" Background="#273E38" Height="40" Foreground="{StaticResource Accent}" Content="돌아가기"/>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,16">
+            <StackPanel Margin="0,0,8,0">
+              <TextBlock Name="DetailStatus" TextWrapping="Wrap" LineHeight="22" FontSize="14" Margin="0,0,0,13" Foreground="{StaticResource Accent}"/>
+              <TextBlock Name="Details" TextWrapping="Wrap" LineHeight="23" Foreground="#CDDBD6" FontSize="13.5"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,14 @@
+# 빌드 중간 산출물
+obj/
+
+# 테스트 빌드 결과
+*.pdb
+*.cache
+
+# 복원 임시 기록 (사용자 프로필에 생성됨)
+restore-v1.txt
+
+# 편집기 / OS
+.DS_Store
+Thumbs.db
+*.swp
