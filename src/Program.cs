@@ -13,8 +13,8 @@ using Forms = System.Windows.Forms;
 [assembly:System.Reflection.AssemblyProduct("Orae")]
 [assembly:System.Reflection.AssemblyTitle("Orae · 오래 쓰기")]
 [assembly:System.Reflection.AssemblyDescription("Portable battery mode for Windows 11")]
-[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 namespace Orae
 {
@@ -24,11 +24,12 @@ namespace Orae
         static int Main(string[] args)
         {
             if (ChargeLink.IsSession(args)) return ChargeLink.Serve(args);
+            bool startup=args.Length==1 && args[0]=="--startup";
             const string key=@"Local\Orae-Swift-03ecaa8b-b5fe-461a-84dd-72e94c63c068";
             bool first;
             using (var single=new Mutex(true,key,out first))
             using (var activate=new EventWaitHandle(false,EventResetMode.AutoReset,key+"-Show")) {
-                if (!first) { activate.Set(); return 0; }
+                if (!first) { if (!startup) activate.Set(); return 0; }
                 Shell shell=null;
                 try {
                     var app = new Application { ShutdownMode=ShutdownMode.OnMainWindowClose };
@@ -39,7 +40,7 @@ namespace Orae
                     },null,Timeout.Infinite,false);
                     app.SessionEnding += delegate { shell.Shutdown(); };
                     app.DispatcherUnhandledException += delegate { shell.Shutdown(); };
-                    try { return app.Run(shell.View.Window); }
+                    try { return shell.Run(app,startup); }
                     finally { h.Unregister(null); }
                 } catch (Exception ex) {
                     MessageBox.Show("앱을 시작하거나 실행할 수 없습니다.\n"+ex.GetBaseException().Message,
@@ -60,7 +61,7 @@ namespace Orae
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int code, ref int data, int size);
         [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
         static readonly Guid LidSwitch=new Guid("ba3e0f4d-b817-4094-a2d1-d56379e6a0f3");
-        readonly WindowsDevice pc=new WindowsDevice();
+        readonly IDevice pc;
         readonly Mode mode;
         public readonly Dashboard View;
         readonly Meter meter=new Meter();
@@ -80,10 +81,12 @@ namespace Orae
         bool scanning, rescan, exiting, working, awake;
         bool lidOpen=true;
         string error="";
-        public Shell()
+        public Shell() : this(new WindowsDevice(),new Recovery(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Orae","restore-v1.txt"))) {}
+        internal Shell(IDevice device, Recovery journal)
         {
-            string file=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Orae","restore-v1.txt");
-            mode=new Mode(pc,new Recovery(file));
+            pc=device;
+            mode=new Mode(pc,journal);
             View=new Dashboard(mode);
             var w=View.Window;
             // Keep the panel usable on monitors with high scaling and a short work area.
@@ -123,7 +126,7 @@ namespace Orae
             w.IsVisibleChanged+=delegate { if (!w.IsVisible) chargeTimer.Stop(); else RefreshCharge(); };
             chargeTimer.Tick+=delegate { RefreshCharge(); };
             w.SourceInitialized+=delegate { Register(); };
-            w.Loaded+=delegate { Poll(); ScanUsb(); timer.Start(); };
+            w.Loaded+=delegate { Poll(); StartMonitoring(); };
             w.StateChanged+=delegate { if (w.WindowState==WindowState.Minimized) Hide(); };
             w.Closing+=Closing;
             timer.Tick+=delegate { Poll(); };
@@ -131,6 +134,23 @@ namespace Orae
             usbTimer.Tick+=delegate { usbTimer.Stop(); ScanUsb(); };
             mode.Recover();
             Poll();
+        }
+
+        void StartMonitoring()
+        {
+            if (timer.IsEnabled) return;
+            ScanUsb();
+            timer.Start();
+        }
+        public int Run(Application app,bool startup)
+        {
+            if (!startup) return app.Run(View.Window);
+            // Receive power and lid notifications before the dashboard is ever shown.
+            new WindowInteropHelper(View.Window).EnsureHandle();
+            tray.Visible=true;
+            if (!mode.Blocked) Toggle(true);
+            StartMonitoring();
+            return app.Run();
         }
 
         void RefreshCharge()

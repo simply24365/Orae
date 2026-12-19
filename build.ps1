@@ -26,6 +26,9 @@ try {
         Invoke-OraeCheck .\obj\ChargeTests.exe
         Invoke-OraeCompiler /target:exe /out:obj\Preview.exe /main:Orae.Preview @assets src\*.cs tests\ModeTests.cs tests\Preview.cs
         Invoke-OraeCheck .\obj\Preview.exe
+        Invoke-OraeCompiler /target:exe /out:obj\StartupTests.exe /main:Orae.StartupTests @assets src\*.cs tests\ModeTests.cs tests\StartupTests.cs
+        Invoke-OraeCheck .\obj\StartupTests.exe ac
+        Invoke-OraeCheck .\obj\StartupTests.exe dc
         Invoke-OraeCompiler /target:exe /out:obj\Inspect.exe src\WindowsDevice.cs tests\Inspect.cs
         Invoke-OraeCheck .\obj\Inspect.exe
     }
